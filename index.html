@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="A private, customizable personal expense tracker.">
+  <title>My Expense Tracker</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div><div class="eyebrow">PERSONAL FINANCE</div><h1>My Expenses</h1></div>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">☾</button>
+  </header>
+
+  <main>
+    <section class="summary-grid">
+      <article class="summary-card main-summary">
+        <div class="muted">Spent this month</div>
+        <div class="big-number" id="monthSpent">₹0</div>
+        <div class="small-muted" id="monthLabel"></div>
+      </article>
+      <article class="summary-card">
+        <div class="muted">Today's spend</div><div class="metric" id="todaySpent">₹0</div>
+      </article>
+      <article class="summary-card">
+        <div class="muted">Monthly budget left</div><div class="metric" id="budgetLeft">—</div>
+      </article>
+    </section>
+
+    <nav class="tabs" aria-label="Main navigation">
+      <button class="tab active" data-tab="add">＋ Add</button>
+      <button class="tab" data-tab="history">History</button>
+      <button class="tab" data-tab="reports">Reports</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </nav>
+
+    <section class="panel active" id="panel-add">
+      <div class="section-heading"><div><div class="eyebrow">NEW TRANSACTION</div><h2 id="formTitle">Add expense</h2></div><span class="pill">Quick entry</span></div>
+      <form id="expenseForm" class="form-card">
+        <input type="hidden" id="editId">
+        <label>Transaction type
+          <div class="segmented"><button type="button" class="seg active" data-type="expense">Expense</button><button type="button" class="seg" data-type="income">Income</button></div>
+        </label>
+        <label>Date
+          <input id="date" type="date" required>
+          <div class="quick-dates"><button type="button" class="text-btn" id="todayBtn">Today</button><button type="button" class="text-btn" id="yesterdayBtn">Yesterday</button></div>
+        </label>
+        <label>Category<select id="category" required></select></label>
+        <label>Subcategory<select id="subcategory"></select></label>
+        <label>Amount (₹)<input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></label>
+        <label>Description<input id="description" type="text" maxlength="120" placeholder="What was this for?"></label>
+        <label>Payment method<select id="payment"></select></label>
+        <div class="form-actions"><button class="primary-btn" type="submit" id="saveBtn">Save transaction</button><button class="secondary-btn hidden" type="button" id="cancelEdit">Cancel</button></div>
+      </form>
+    </section>
+
+    <section class="panel" id="panel-history">
+      <div class="section-heading"><div><div class="eyebrow">YOUR RECORDS</div><h2>Transactions</h2></div></div>
+      <div class="filter-row">
+        <input id="filterMonth" type="month" aria-label="Filter month">
+        <select id="filterType"><option value="all">All types</option><option value="expense">Expenses</option><option value="income">Income</option></select>
+        <select id="filterCategory"><option value="all">All categories</option></select>
+      </div>
+      <div id="transactionList" class="transaction-list"></div>
+      <div class="empty hidden" id="historyEmpty">No transactions match these filters.</div>
+    </section>
+
+    <section class="panel" id="panel-reports">
+      <div class="section-heading"><div><div class="eyebrow">SPENDING INSIGHTS</div><h2>Reports</h2></div></div>
+      <label class="report-month">Choose month<input id="reportMonth" type="month"></label>
+      <div class="report-stats">
+        <div class="summary-card"><div class="muted">Expenses</div><div class="metric" id="reportExpenses">₹0</div></div>
+        <div class="summary-card"><div class="muted">Income</div><div class="metric" id="reportIncome">₹0</div></div>
+      </div>
+      <article class="chart-card"><h3>Expenses by category</h3><div class="chart-wrap"><canvas id="categoryChart"></canvas></div><div id="chartEmpty" class="small-muted">Add expenses to see your chart.</div></article>
+      <article class="chart-card"><h3>Daily spending</h3><div class="chart-wrap"><canvas id="dailyChart"></canvas></div></article>
+      <button class="secondary-btn full" id="exportCsv">Export transactions as CSV</button>
+    </section>
+
+    <section class="panel" id="panel-settings">
+      <div class="section-heading"><div><div class="eyebrow">MAKE IT YOURS</div><h2>Settings</h2></div></div>
+      <article class="settings-card">
+        <h3>Monthly budget</h3>
+        <p class="muted">Set your overall spending limit for each month.</p>
+        <label>Budget amount (₹)<input id="budgetInput" type="number" min="0" step="1" placeholder="e.g. 26000"></label>
+        <button class="primary-btn" id="saveBudget">Save budget</button>
+      </article>
+      <article class="settings-card">
+        <div class="setting-title"><div><h3>Categories & subcategories</h3><p class="muted">Add, rename or remove the dropdown choices used in the form.</p></div></div>
+        <div class="manage-add">
+          <input id="newCategory" placeholder="New category name" maxlength="40">
+          <select id="newCategoryType"><option value="expense">Expense</option><option value="income">Income</option></select>
+          <button class="primary-btn" id="addCategory">Add</button>
+        </div>
+        <div id="categoryManager"></div>
+      </article>
+      <article class="settings-card">
+        <h3>Payment methods</h3>
+        <p class="muted">Customize payment method dropdown options.</p>
+        <div class="manage-add"><input id="newPayment" placeholder="e.g. UPI" maxlength="30"><button class="primary-btn" id="addPayment">Add</button></div>
+        <div id="paymentManager" class="chips"></div>
+      </article>
+      <article class="settings-card">
+        <h3>Backup & restore</h3>
+        <p class="muted">Download a backup file and keep it somewhere safe. Restore it on this device later.</p>
+        <div class="button-row"><button class="secondary-btn" id="backupBtn">Download backup</button><label class="secondary-btn file-label">Restore backup<input id="restoreFile" type="file" accept="application/json"></label></div>
+        <button class="danger-btn full" id="clearData">Delete all app data</button>
+      </article>
+      <p class="privacy-note">Your entries are stored in this browser on this device. They are not automatically synced to another phone or computer.</p>
+    </section>
+  </main>
+
+  <footer>Made for your everyday money tracking · Data stays on your device</footer>
+  <div id="toast" role="status" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
